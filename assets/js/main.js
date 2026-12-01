@@ -150,10 +150,8 @@
       if (nav.classList.contains("is-open") && !nav.contains(event.target) && !menuButton.contains(event.target)) setMenu(false);
     });
 
-    // Highlight the nav link of the section in view
-    const sections = links
-      .map((link) => document.getElementById(link.getAttribute("href").slice(1)))
-      .filter(Boolean);
+    // Highlight the nav link of the section in view (none for sections without a menu entry)
+    const sections = Array.from(document.querySelectorAll("main section[id]"));
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
