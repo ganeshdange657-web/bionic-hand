@@ -1,0 +1,17 @@
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Arduino build output
+firmware/**/build/
+
+# Temporary files
+*.tmp
+*.bak
+~$*

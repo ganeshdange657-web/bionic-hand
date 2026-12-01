@@ -1,0 +1,7 @@
+Item,Component,Quantity,Role,Notes
+1,Arduino Uno R3,1,Microcontroller - generates the servo pulses on D9 and D10,Powered and programmed over USB
+2,MG995 servo motor,2,"Actuators - ""Thumb"" (D9) and ""Fingers"" (D10)",Typical 4.8-7.2 V; powered from the distribution block
+3,5 V DC regulated adapter,1,External power source for the servo motors,"e.g. 5 V, 3 A or higher; verify it is DC and regulated"
+4,DC barrel jack to 2-screw terminal adapter,1,Converts the DC barrel connector to screw terminals,Connector only - not a voltage regulator
+5,Distribution block (2 x 3 screw terminals),1,Distributes +5 V and common GND to both servos and the Arduino,
+6,USB cable (Type-A to Type-B),1,Programming connection between the Arduino and the PC,

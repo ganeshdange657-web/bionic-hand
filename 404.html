@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found — Bionic Hand</title>
+  <link rel="icon" href="/bionic-hand/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid; place-items: center; text-align: center; padding: 24px; box-sizing: border-box;
+      font-family: Inter, system-ui, sans-serif; color: #e7edf7;
+      background: radial-gradient(600px 400px at 20% 10%, rgba(34, 211, 238, .18), transparent 70%),
+                  radial-gradient(600px 400px at 80% 90%, rgba(129, 140, 248, .18), transparent 70%), #070b14;
+    }
+    .wave { font-size: 72px; display: inline-block; transform-origin: 70% 70%; animation: wave 1.8s ease-in-out infinite; }
+    @keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(14deg); } 20%, 40% { transform: rotate(-8deg); } }
+    h1 { font: 700 clamp(2.2rem, 6vw, 3.4rem)/1.1 "Space Grotesk", sans-serif; margin: 16px 0 10px; }
+    p { color: #96a5bd; margin: 0 0 28px; }
+    a {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px;
+      background: linear-gradient(135deg, #22d3ee, #818cf8); color: #03121a; font-weight: 600; text-decoration: none;
+    }
+    @media (prefers-reduced-motion: reduce) { .wave { animation: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="wave" aria-hidden="true">🖐️</span>
+    <h1>This page slipped through our fingers</h1>
+    <p>The page you were looking for doesn't exist (anymore).</p>
+    <a href="/bionic-hand/">Back to the Bionic Hand →</a>
+  </main>
+</body>
+</html>

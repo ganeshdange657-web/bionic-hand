@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bionic Hand — Arduino &amp; Servo-Actuated Prosthetic Hand Prototype</title>
+  <meta name="description" content="Interactive project site for a low-cost bionic hand prototype: Arduino Uno + 2 × MG995 servos. Try the 3D simulator, explore the wiring, follow the build guide and download the poster.">
+  <meta name="theme-color" content="#070b14">
+  <meta name="author" content="Bionic Hand Project Team — Sanjivani University">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bionic Hand — Arduino-controlled prosthetic hand prototype">
+  <meta property="og:description" content="Two MG995 servos, one Arduino Uno, one 5 V supply. Try the interactive 3D simulator, explore the wiring and download the project poster.">
+  <meta property="og:url" content="https://ganeshdange657-web.github.io/bionic-hand/">
+  <meta property="og:image" content="https://ganeshdange657-web.github.io/bionic-hand/assets/img/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("bh-theme");
+        var prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (prefersLight ? "light" : "dark"));
+      } catch (error) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <script src="assets/js/main.js" defer></script>
+  <script type="module" src="assets/js/hand3d.js"></script>
+</head>
+<body>
+  <!-- Icon sprite (Lucide-style, ISC licence) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <defs>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol>
+      <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+      <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+      <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></symbol>
+      <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+      <symbol id="i-move" viewBox="0 0 24 24"><path d="m5 9-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></symbol>
+      <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+      <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+      <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></symbol>
+      <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+      <symbol id="i-github" viewBox="0 0 16 16"><path stroke="none" fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+
+  <!-- ============================== HEADER ============================== -->
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="#top" aria-label="Bionic Hand — back to top">
+        <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-hand"/></svg></span>
+        <span class="brand-text">Bionic<strong>Hand</strong></span>
+      </a>
+
+      <nav class="nav-links" id="primary-nav" aria-label="Primary">
+        <a href="#overview">Overview</a>
+        <a href="#simulator">Simulator</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#hardware">Hardware</a>
+        <a href="#build">Build guide</a>
+        <a href="#results">Results</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#poster">Poster</a>
+        <a href="#team">Team</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch light / dark theme">
+          <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+          <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+        </button>
+        <a class="icon-btn" href="https://github.com/ganeshdange657-web/bionic-hand" target="_blank" rel="noopener" aria-label="View source on GitHub" title="Source on GitHub">
+          <svg class="icon"><use href="#i-github"/></svg>
+        </a>
+        <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation menu">
+          <svg class="icon icon-open"><use href="#i-menu"/></svg>
+          <svg class="icon icon-close"><use href="#i-x"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============================== HERO ============================== -->
+    <section class="hero" id="top">
+      <div class="hero-bg" aria-hidden="true">
+        <span class="glow glow-a"></span>
+        <span class="glow glow-b"></span>
+        <span class="grid-lines"></span>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><svg class="icon"><use href="#i-cap"/></svg> B.Tech Mechanical · Sanjivani University · Group 1</p>
+          <h1>Bionic <span class="gradient-text">Hand</span></h1>
+          <p class="lead">
+            A low-cost, servo-actuated prosthetic hand prototype. An <strong>Arduino Uno</strong> drives two
+            <strong>MG995 servos</strong> — one for the thumb, one for the four fingers — to open, close and grip.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#simulator"><svg class="icon"><use href="#i-sliders"/></svg> Try the 3D simulator</a>
+            <a class="btn btn-ghost" href="#demo-video"><svg class="icon"><use href="#i-play"/></svg> Watch the demo</a>
+            <a class="btn btn-ghost" href="poster/bionic-hand-poster.pdf" download><svg class="icon"><use href="#i-download"/></svg> Poster (PDF)</a>
+          </div>
+
+          <ul class="hero-stats" aria-label="Key numbers">
+            <li><strong data-count="2">2</strong><span>MG995 servos</span></li>
+            <li><strong>D9 · D10</strong><span>Servo signal pins</span></li>
+            <li><strong>5 V</strong><span>External supply</span></li>
+            <li><strong data-count="50" data-suffix=" Hz">50 Hz</strong><span>Servo PWM frame</span></li>
+          </ul>
+        </div>
+
+        <figure class="hero-visual reveal">
+          <div class="photo-frame">
+            <img src="assets/img/prototype-side.jpg" width="1280" height="720" alt="The bionic hand prototype: white hand assembly with a red forearm servo bed carrying two MG995 servos">
+
+            <button class="hotspot" style="--x:24%; --y:52%" type="button" aria-describedby="hs-servos">
+              <span class="sr-only">Servos</span>
+            </button>
+            <div class="hotspot-tip" id="hs-servos" role="tooltip" style="--x:24%; --y:52%">
+              <strong>2 × MG995 servos</strong>
+              Thumb servo on D9, fingers servo on D10 — each with a pulley on its output shaft.
+            </div>
+
+            <button class="hotspot" style="--x:41%; --y:45%" type="button" aria-describedby="hs-bed">
+              <span class="sr-only">Forearm servo bed</span>
+            </button>
+            <div class="hotspot-tip" id="hs-bed" role="tooltip" style="--x:41%; --y:45%">
+              <strong>Forearm servo bed</strong>
+              Carries both servos; their rotation is transferred to the thumb and fingers through linkages.
+            </div>
+
+            <button class="hotspot" style="--x:81%; --y:47%" type="button" aria-describedby="hs-hand">
+              <span class="sr-only">Hand assembly</span>
+            </button>
+            <div class="hotspot-tip tip-left" id="hs-hand" role="tooltip" style="--x:81%; --y:47%">
+              <strong>Hand assembly</strong>
+              Palm, four two-segment fingers and a two-segment thumb, modelled in SolidWorks.
+            </div>
+          </div>
+          <figcaption>
+            <span class="pill pill-thumb">D9 → Thumb</span>
+            <span class="pill pill-fingers">D10 → Fingers</span>
+            <span class="muted">Tap the pulsing dots to explore the prototype</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <a class="scroll-cue" href="#overview" aria-label="Scroll to overview"><svg class="icon"><use href="#i-chevron-down"/></svg></a>
+    </section>
+
+    <!-- ============================== OVERVIEW ============================== -->
+    <section class="section" id="overview">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">01 · Overview</p>
+          <h2>Why we built it</h2>
+          <p class="section-lead">Prosthetic hands can be expensive and hard to access. This prototype explores how far simple, affordable parts can go in reproducing basic hand movements.</p>
+        </header>
+
+        <div class="card-grid three">
+          <article class="card feature-card reveal">
+            <span class="feature-icon tone-rose"><svg class="icon"><use href="#i-help"/></svg></span>
+            <h3>The problem</h3>
+            <p>People with hand disabilities or limb loss may struggle with everyday tasks like holding, gripping and handling objects. Conventional prosthetic hands can be expensive and are not easily accessible to everyone.</p>
+          </article>
+          <article class="card feature-card reveal">
+            <span class="feature-icon tone-teal"><svg class="icon"><use href="#i-bulb"/></svg></span>
+            <h3>Our solution</h3>
+            <p>An Arduino Uno and two MG995 servos control the thumb and fingers independently to demonstrate opening, closing and gripping. A regulated external 5 V supply powers the servos.</p>
+          </article>
+          <article class="card feature-card reveal">
+            <span class="feature-icon tone-amber"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <h3>Scope &amp; limits</h3>
+            <p>An educational demonstration model focused on basic open, close and grip actions. It is <strong>not</strong> a clinically tested or fully functional medical prosthetic device.</p>
+          </article>
+        </div>
+
+        <div class="glance reveal" aria-label="Project at a glance">
+          <div class="glance-item"><svg class="icon"><use href="#i-cpu"/></svg><span>Controller</span><strong>Arduino Uno R3</strong></div>
+          <div class="glance-item"><svg class="icon"><use href="#i-target"/></svg><span>Actuators</span><strong>2 × MG995 servo</strong></div>
+          <div class="glance-item"><svg class="icon"><use href="#i-zap"/></svg><span>Servo supply</span><strong>5 V DC, regulated</strong></div>
+          <div class="glance-item"><svg class="icon"><use href="#i-activity"/></svg><span>Control</span><strong>PWM on D9 / D10</strong></div>
+          <div class="glance-item"><svg class="icon"><use href="#i-box"/></svg><span>CAD</span><strong>SolidWorks assembly</strong></div>
+          <div class="glance-item"><svg class="icon"><use href="#i-code"/></svg><span>Software</span><strong>Arduino IDE</strong></div>
+        </div>
+
+        <div class="split reveal">
+          <details class="card abstract" open>
+            <summary>
+              <span><svg class="icon"><use href="#i-book"/></svg> Project abstract</span>
+              <svg class="icon chevron"><use href="#i-chevron-down"/></svg>
+            </summary>
+            <p>This project presents the electronics and control arrangement of a Bionic Hand prototype. The control system is built around an <strong>Arduino Uno</strong> microcontroller, which drives two <strong>MG995 servo motors</strong> — one designated <em>Thumb</em> and one designated <em>Fingers</em>. Power is supplied by an external regulated <strong>5 V DC adapter</strong>, routed through a DC barrel-jack-to-2-screw-terminal adapter into a distribution block that feeds both servos and shares a common ground with the Arduino Uno. The thumb servo signal connects to digital pin <strong>D9</strong> and the fingers servo signal to <strong>D10</strong>; the Arduino is connected to a programming computer via USB.</p>
+            <p>The aim is a low-cost bionic hand prototype that demonstrates the movement of a human hand, with the potential to support assistive applications for people with hand disabilities. The result is a functional control system in which the two servos independently move the thumb and the fingers — a basic demonstration of robotic hand movement and control.</p>
+          </details>
+
+          <div class="card method">
+            <h3><svg class="icon"><use href="#i-layers"/></svg> How the project came together</h3>
+            <ol class="method-flow">
+              <li><span>1</span><div><strong>Design</strong><p>3D assembly of palm, fingers, thumb, pins and gauntlet in SolidWorks.</p></div></li>
+              <li><span>2</span><div><strong>Build</strong><p>Hand assembly on a forearm bed that carries the two servos.</p></div></li>
+              <li><span>3</span><div><strong>Wire</strong><p>External 5 V → distribution block → servos, with a common ground.</p></div></li>
+              <li><span>4</span><div><strong>Program</strong><p>Arduino IDE sketch sends servo pulses on D9 and D10.</p></div></li>
+              <li><span>5</span><div><strong>Test</strong><p>Open, close and grip a light object; record observations.</p></div></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== SIMULATOR ============================== -->
+    <section class="section section-alt" id="simulator">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">02 · Interactive simulator</p>
+          <h2>Drive the hand yourself</h2>
+          <p class="section-lead">Move the two servos exactly as the Arduino does. Watch the 3D hand respond, see the PWM pulses change, record a gesture sequence — then copy the Arduino code.</p>
+        </header>
+
+        <div class="sim-grid">
+          <div class="card sim-stage" id="hand-stage">
+            <div class="stage-canvas" id="hand-canvas-host" aria-label="Interactive 3D model of the bionic hand. Drag to rotate." role="img"></div>
+
+            <div class="stage-fallback" id="stage-fallback">
+              <img src="assets/img/cad-closeup.jpg" width="480" height="640" alt="SolidWorks model of the hand assembly">
+              <p id="stage-status"><span class="spinner" aria-hidden="true"></span> Loading 3D model…</p>
+            </div>
+
+            <div class="stage-labels" aria-hidden="true">
+              <span class="stage-label label-thumb" id="label-thumb">D9 · Thumb <b>0°</b></span>
+              <span class="stage-label label-fingers" id="label-fingers">D10 · Fingers <b>0°</b></span>
+            </div>
+
+            <div class="stage-toolbar" role="toolbar" aria-label="3D view controls">
+              <button class="icon-btn small" type="button" id="view-zoom-in" aria-label="Zoom in" title="Zoom in"><svg class="icon"><use href="#i-zoom-in"/></svg></button>
+              <button class="icon-btn small" type="button" id="view-zoom-out" aria-label="Zoom out" title="Zoom out"><svg class="icon"><use href="#i-zoom-out"/></svg></button>
+              <button class="icon-btn small" type="button" id="view-reset" aria-label="Reset view" title="Reset view"><svg class="icon"><use href="#i-rotate"/></svg></button>
+              <button class="icon-btn small is-active" type="button" id="view-auto" aria-pressed="true" aria-label="Toggle auto-rotate" title="Auto-rotate"><svg class="icon"><use href="#i-move"/></svg></button>
+            </div>
+            <p class="stage-hint"><svg class="icon"><use href="#i-move"/></svg> Drag to rotate · illustrative model, two servos like the prototype</p>
+          </div>
+
+          <div class="card sim-panel">
+            <div class="servo-control" data-servo="thumb">
+              <div class="servo-head">
+                <span class="servo-dot dot-thumb" aria-hidden="true"></span>
+                <label for="slider-thumb"><strong>Thumb servo</strong> <span class="pin">D9</span></label>
+                <output class="servo-angle" id="out-thumb" for="slider-thumb">0°</output>
+              </div>
+              <div class="servo-row">
+                <button class="icon-btn small" type="button" data-nudge="thumb" data-step="-10" aria-label="Thumb −10°"><svg class="icon"><use href="#i-minus"/></svg></button>
+                <input class="range range-thumb" id="slider-thumb" type="range" min="0" max="180" step="1" value="0" aria-describedby="pulse-thumb">
+                <button class="icon-btn small" type="button" data-nudge="thumb" data-step="10" aria-label="Thumb +10°"><svg class="icon"><use href="#i-plus"/></svg></button>
+              </div>
+              <p class="servo-meta" id="pulse-thumb">Pulse <b data-pulse="thumb">544 µs</b> · duty <b data-duty="thumb">2.7 %</b></p>
+            </div>
+
+            <div class="servo-control" data-servo="fingers">
+              <div class="servo-head">
+                <span class="servo-dot dot-fingers" aria-hidden="true"></span>
+                <label for="slider-fingers"><strong>Fingers servo</strong> <span class="pin">D10</span></label>
+                <output class="servo-angle" id="out-fingers" for="slider-fingers">0°</output>
+              </div>
+              <div class="servo-row">
+                <button class="icon-btn small" type="button" data-nudge="fingers" data-step="-10" aria-label="Fingers −10°"><svg class="icon"><use href="#i-minus"/></svg></button>
+                <input class="range range-fingers" id="slider-fingers" type="range" min="0" max="180" step="1" value="0" aria-describedby="pulse-fingers">
+                <button class="icon-btn small" type="button" data-nudge="fingers" data-step="10" aria-label="Fingers +10°"><svg class="icon"><use href="#i-plus"/></svg></button>
+              </div>
+              <p class="servo-meta" id="pulse-fingers">Pulse <b data-pulse="fingers">544 µs</b> · duty <b data-duty="fingers">2.7 %</b></p>
+            </div>
+
+            <div class="panel-block scope-block">
+              <div class="panel-title-row">
+                <p class="panel-title"><svg class="icon"><use href="#i-activity"/></svg> Live PWM signals</p>
+                <span class="scope-legend">
+                  <span><i class="swatch sw-thumb"></i> D9</span>
+                  <span><i class="swatch sw-fingers"></i> D10</span>
+                </span>
+              </div>
+              <canvas id="pwm-scope" class="scope" aria-label="Oscilloscope view of the servo pulses on D9 and D10"></canvas>
+              <p class="formula"><code>Servo.write(θ)</code> → pulse = 544 + θ × (2400 − 544) / 180 µs, every 20 ms</p>
+            </div>
+
+            <div class="panel-block">
+              <p class="panel-title">Gestures</p>
+              <div class="preset-grid" role="group" aria-label="Gesture presets">
+                <button class="preset" type="button" data-thumb="0" data-fingers="0"><span aria-hidden="true">✋</span>Open</button>
+                <button class="preset" type="button" data-thumb="40" data-fingers="50"><span aria-hidden="true">🖐️</span>Relaxed</button>
+                <button class="preset" type="button" data-thumb="120" data-fingers="135"><span aria-hidden="true">🥤</span>Grip</button>
+                <button class="preset" type="button" data-thumb="150" data-fingers="70"><span aria-hidden="true">🤏</span>Pinch</button>
+                <button class="preset" type="button" data-thumb="0" data-fingers="180"><span aria-hidden="true">👍</span>Thumbs up</button>
+                <button class="preset" type="button" data-thumb="180" data-fingers="180"><span aria-hidden="true">✊</span>Fist</button>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="realistic-speed" checked>
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>Real servo speed <small>(MG995 ≈ 0.20 s / 60° at 4.8 V)</small></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-bottom">
+          <div class="card sequence-card">
+            <div class="card-title-row">
+              <h3><svg class="icon"><use href="#i-list-checks"/></svg> Gesture sequence</h3>
+              <span class="muted small" id="sequence-count">0 poses</span>
+            </div>
+            <p class="muted small sequence-help">Set a pose with the sliders or a gesture, press <strong>Add pose</strong>, then <strong>Play</strong>. Click a row to preview it. The code panel turns your sequence into a sketch.</p>
+            <ol class="sequence-list" id="sequence-list" aria-live="polite"></ol>
+            <div class="sequence-actions">
+              <button class="btn btn-sm btn-soft" type="button" id="seq-add"><svg class="icon"><use href="#i-plus"/></svg> Add pose</button>
+              <button class="btn btn-sm btn-primary" type="button" id="seq-play"><svg class="icon"><use href="#i-play"/></svg> <span>Play</span></button>
+              <button class="btn btn-sm btn-soft" type="button" id="seq-loop" aria-pressed="false" title="Loop playback"><svg class="icon"><use href="#i-repeat"/></svg> Loop</button>
+              <button class="btn btn-sm btn-soft" type="button" id="seq-clear" title="Remove all poses" aria-label="Remove all poses"><svg class="icon"><use href="#i-trash"/></svg></button>
+            </div>
+          </div>
+
+          <div class="card code-card">
+            <div class="card-title-row">
+              <h3><svg class="icon"><use href="#i-code"/></svg> Arduino code</h3>
+              <div class="segmented" role="tablist" aria-label="Code mode">
+                <button type="button" role="tab" aria-selected="false" data-code-mode="pose">Current pose</button>
+                <button type="button" role="tab" aria-selected="true" data-code-mode="sequence">Sequence</button>
+              </div>
+            </div>
+            <pre class="code-block" tabindex="0"><code id="generated-code"></code></pre>
+            <div class="code-actions">
+              <button class="btn btn-sm btn-soft" type="button" id="copy-code"><svg class="icon"><use href="#i-copy"/></svg> Copy</button>
+              <button class="btn btn-sm btn-soft" type="button" id="download-code"><svg class="icon"><use href="#i-download"/></svg> Download .ino</button>
+              <a class="btn btn-sm btn-ghost" href="firmware/bionic_hand/bionic_hand.ino" target="_blank" rel="noopener"><svg class="icon"><use href="#i-file"/></svg> Full reference sketch</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== HOW IT WORKS ============================== -->
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">03 · How it works</p>
+          <h2>From the wall socket to a moving finger</h2>
+          <p class="section-lead">Step through the system or click any block in the diagram to see what it does and what it connects to.</p>
+        </header>
+
+        <div class="stepper reveal" role="tablist" aria-label="Working principle steps">
+          <button class="step-btn is-active" type="button" role="tab" aria-selected="true" data-step="0"><span>1</span>Power supply</button>
+          <button class="step-btn" type="button" role="tab" aria-selected="false" data-step="1"><span>2</span>Distribution</button>
+          <button class="step-btn" type="button" role="tab" aria-selected="false" data-step="2"><span>3</span>Control signals</button>
+          <button class="step-btn" type="button" role="tab" aria-selected="false" data-step="3"><span>4</span>Servo actuation</button>
+          <button class="step-btn" type="button" role="tab" aria-selected="false" data-step="4"><span>5</span>Programming</button>
+          <button class="btn btn-sm btn-soft step-play" type="button" id="step-play" aria-pressed="false"><svg class="icon"><use href="#i-play"/></svg> <span>Auto-play</span></button>
+        </div>
+
+        <div class="diagram-layout">
+          <div class="card diagram-card reveal">
+            <div class="diagram-toolbar" role="group" aria-label="Highlight a connection type">
+              <button class="net-chip" type="button" data-net="all" aria-pressed="true">All</button>
+              <button class="net-chip chip-5v" type="button" data-net="5v" aria-pressed="false">+5 V</button>
+              <button class="net-chip chip-gnd" type="button" data-net="gnd" aria-pressed="false">GND</button>
+              <button class="net-chip chip-sig" type="button" data-net="sig" aria-pressed="false">Signals</button>
+              <button class="net-chip chip-usb" type="button" data-net="usb" aria-pressed="false">USB</button>
+              <label class="switch compact">
+                <input type="checkbox" id="flow-toggle" checked>
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>Animate flow</span>
+              </label>
+            </div>
+
+            <div class="diagram-scroll">
+              <svg class="system-diagram is-flowing" id="system-diagram" viewBox="0 0 1000 540" role="group" aria-label="System wiring diagram">
+                <defs>
+                  <filter id="dg-shadow" x="-10%" y="-10%" width="120%" height="140%">
+                    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-opacity="0.18"/>
+                  </filter>
+                </defs>
+
+                <!-- Wires (drawn first so blocks sit on top) -->
+                <g class="dg-wires">
+                  <path class="dg-wire net-5v" data-net="5v" data-ends="adapter jack" d="M180 100 H225"/>
+                  <path class="dg-wire net-gnd" data-net="gnd" data-ends="adapter jack" d="M180 130 H225"/>
+                  <path class="dg-wire net-5v" data-net="5v" data-ends="jack dist" d="M385 100 H430"/>
+                  <path class="dg-wire net-gnd" data-net="gnd" data-ends="jack dist" d="M385 130 H430"/>
+                  <path class="dg-wire net-5v" data-net="5v" data-ends="dist thumb" d="M600 100 H650"/>
+                  <path class="dg-wire net-gnd" data-net="gnd" data-ends="dist thumb" d="M600 130 H650"/>
+                  <path class="dg-wire net-5v" data-net="5v" data-ends="dist fingers" d="M560 70 V30 H905 V60"/>
+                  <path class="dg-wire net-gnd" data-net="gnd" data-ends="dist fingers" d="M580 70 V44 H885 V60"/>
+                  <path class="dg-wire net-gnd" data-net="gnd" data-ends="dist uno" d="M470 160 V330"/>
+                  <path class="dg-wire net-sig-thumb" data-net="sig" data-ends="uno thumb" d="M600 330 V240 H725 V170"/>
+                  <path class="dg-wire net-sig-fingers" data-net="sig" data-ends="uno fingers" d="M630 330 V265 H905 V170"/>
+                  <path class="dg-wire net-usb" data-net="usb" data-ends="pc uno" d="M260 420 H420"/>
+                </g>
+
+                <g class="dg-wire-labels" aria-hidden="true">
+                  <text x="202.5" y="92">+5V</text>
+                  <text x="202.5" y="150">GND</text>
+                  <text x="526" y="252" class="lbl-gnd">common GND</text>
+                  <text x="662" y="232" class="lbl-thumb">D9 · PWM</text>
+                  <text x="800" y="257" class="lbl-fingers">D10 · PWM</text>
+                  <text x="340" y="410">USB A→B</text>
+                </g>
+
+                <!-- Components -->
+                <g class="dg-comp" data-comp="adapter" tabindex="0" role="button" aria-label="5 V DC adapter">
+                  <rect x="30" y="70" width="150" height="90" rx="14"/>
+                  <text class="dg-title" x="105" y="104">5 V DC Adapter</text>
+                  <text class="dg-sub" x="105" y="124">regulated · e.g. 3 A+</text>
+                  <text class="dg-tag" x="105" y="144">SOURCE</text>
+                </g>
+                <g class="dg-comp" data-comp="jack" tabindex="0" role="button" aria-label="Barrel jack to screw terminal adapter">
+                  <rect x="225" y="70" width="160" height="90" rx="14"/>
+                  <text class="dg-title" x="305" y="100">Barrel jack →</text>
+                  <text class="dg-title" x="305" y="119">screw terminal</text>
+                  <text class="dg-tag" x="305" y="144">CONNECTOR ONLY</text>
+                </g>
+                <g class="dg-comp" data-comp="dist" tabindex="0" role="button" aria-label="Distribution block">
+                  <rect x="430" y="70" width="170" height="90" rx="14"/>
+                  <text class="dg-title" x="515" y="104">Distribution block</text>
+                  <text class="dg-sub" x="515" y="124">+5 V and GND split</text>
+                  <text class="dg-tag" x="515" y="144">2 × 3 TERMINALS</text>
+                </g>
+                <g class="dg-comp comp-servo" data-comp="thumb" tabindex="0" role="button" aria-label="MG995 thumb servo">
+                  <rect x="650" y="60" width="150" height="110" rx="14"/>
+                  <text class="dg-title" x="725" y="98">MG995 · Thumb</text>
+                  <text class="dg-sub" x="725" y="118">Servo 1</text>
+                  <text class="dg-pin pin-thumb" x="725" y="148">signal ← D9</text>
+                </g>
+                <g class="dg-comp comp-servo" data-comp="fingers" tabindex="0" role="button" aria-label="MG995 fingers servo">
+                  <rect x="830" y="60" width="150" height="110" rx="14"/>
+                  <text class="dg-title" x="905" y="98">MG995 · Fingers</text>
+                  <text class="dg-sub" x="905" y="118">Servo 2</text>
+                  <text class="dg-pin pin-fingers" x="905" y="148">signal ← D10</text>
+                </g>
+                <g class="dg-comp comp-uno" data-comp="uno" tabindex="0" role="button" aria-label="Arduino Uno">
+                  <rect x="420" y="330" width="280" height="170" rx="16"/>
+                  <rect class="uno-header" x="440" y="336" width="240" height="14" rx="4"/>
+                  <text class="uno-pin" x="470" y="366">GND</text>
+                  <text class="uno-pin" x="600" y="366">D9</text>
+                  <text class="uno-pin" x="634" y="366">D10</text>
+                  <text class="dg-title big" x="560" y="420">Arduino Uno R3</text>
+                  <text class="dg-sub" x="560" y="442">ATmega328P · Servo library</text>
+                  <text class="dg-tag" x="560" y="472">CONTROLLER</text>
+                  <rect class="uno-usb" x="408" y="404" width="22" height="32" rx="4"/>
+                </g>
+                <g class="dg-comp" data-comp="pc" tabindex="0" role="button" aria-label="Computer running the Arduino IDE">
+                  <rect x="60" y="360" width="200" height="120" rx="14"/>
+                  <text class="dg-title" x="160" y="408">PC · Arduino IDE</text>
+                  <text class="dg-sub" x="160" y="430">upload the sketch</text>
+                  <text class="dg-tag" x="160" y="456">PROGRAMMING</text>
+                </g>
+
+                <!-- Legend -->
+                <g class="dg-legend" transform="translate(30 505)" aria-hidden="true">
+                  <line class="net-5v" x1="0" y1="0" x2="26" y2="0"/><text x="34" y="4">+5 V</text>
+                  <line class="net-gnd" x1="90" y1="0" x2="116" y2="0"/><text x="124" y="4">GND</text>
+                  <line class="net-sig-thumb" x1="180" y1="0" x2="206" y2="0"/><text x="214" y="4">D9 signal</text>
+                  <line class="net-sig-fingers" x1="300" y1="0" x2="326" y2="0"/><text x="334" y="4">D10 signal</text>
+                  <line class="net-usb" x1="430" y1="0" x2="456" y2="0"/><text x="464" y="4">USB</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <aside class="card info-panel reveal" id="info-panel" aria-live="polite">
+            <p class="eyebrow small" id="info-kicker">Step 1 of 5</p>
+            <h3 id="info-title">External power supply</h3>
+            <p id="info-body">The 5 V regulated DC adapter plugs into the barrel-jack-to-screw-terminal adapter, which turns the round DC plug into two screw terminals and feeds the distribution block.</p>
+            <ul class="info-list" id="info-list"></ul>
+            <div class="step-nav">
+              <button class="btn btn-sm btn-soft" type="button" id="step-prev"><svg class="icon"><use href="#i-chevron-left"/></svg> Back</button>
+              <button class="btn btn-sm btn-soft" type="button" id="step-next">Next <svg class="icon"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="card-grid three explainers">
+          <article class="card explainer reveal">
+            <h3><svg class="icon"><use href="#i-activity"/></svg> PWM in one minute</h3>
+            <p>The <em>Servo</em> library sends a pulse every <strong>20 ms</strong> (50 Hz). The pulse width — about 0.5 ms to 2.4 ms — sets the shaft angle. Wider pulse, larger angle.</p>
+          </article>
+          <article class="card explainer reveal">
+            <h3><svg class="icon"><use href="#i-zap"/></svg> Why a separate 5 V supply?</h3>
+            <p>An MG995 can draw well over an amp when it stalls or moves fast. Powering both from the Arduino's 5 V pin risks brown-outs and resets, so an external adapter feeds the servos instead.</p>
+          </article>
+          <article class="card explainer reveal">
+            <h3><svg class="icon"><use href="#i-plug"/></svg> Why a common ground?</h3>
+            <p>The pulses on D9 and D10 are measured against ground. Tying the distribution-block GND to the Arduino GND gives both sides the same reference, so the servos read the signal correctly.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== HARDWARE ============================== -->
+    <section class="section section-alt" id="hardware">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">04 · Hardware</p>
+          <h2>Parts, pins and wiring</h2>
+          <p class="section-lead">Everything you need to reproduce the electronics, taken from the team's verified wiring diagram.</p>
+        </header>
+
+        <div class="hw-grid">
+          <div class="card media-tabs reveal">
+            <div class="tabs" role="tablist" aria-label="Wiring views">
+              <button type="button" role="tab" id="tab-diagram" aria-controls="panel-diagram" aria-selected="true">Wiring diagram</button>
+              <button type="button" role="tab" id="tab-photo" aria-controls="panel-photo" aria-selected="false" tabindex="-1">Real wiring</button>
+              <button type="button" role="tab" id="tab-cad" aria-controls="panel-cad" aria-selected="false" tabindex="-1">CAD model</button>
+            </div>
+            <div class="tab-panel" role="tabpanel" id="panel-diagram" aria-labelledby="tab-diagram">
+              <button class="zoomable" type="button" data-lightbox="wiring">
+                <img src="assets/img/wiring-diagram.jpg" width="1536" height="1024" loading="lazy" alt="Team wiring diagram: 5 V adapter, barrel-jack adapter, distribution block, two MG995 servos and Arduino Uno with wire colour guide and build steps">
+                <span class="zoom-hint"><svg class="icon"><use href="#i-zoom-in"/></svg> Click to enlarge</span>
+              </button>
+            </div>
+            <div class="tab-panel" role="tabpanel" id="panel-photo" aria-labelledby="tab-photo" hidden>
+              <button class="zoomable" type="button" data-lightbox="electronics">
+                <img src="assets/img/electronics-real.jpg" width="1800" height="1013" loading="lazy" alt="Real electronics: DC barrel-jack adapter, white distribution block and Arduino Uno connected by USB">
+                <span class="zoom-hint"><svg class="icon"><use href="#i-zoom-in"/></svg> Click to enlarge</span>
+              </button>
+            </div>
+            <div class="tab-panel" role="tabpanel" id="panel-cad" aria-labelledby="tab-cad" hidden>
+              <button class="zoomable" type="button" data-lightbox="cad-assembly">
+                <img src="assets/img/cad-assembly.jpg" width="1600" height="828" loading="lazy" alt="SolidWorks assembly of the hand with its feature tree">
+                <span class="zoom-hint"><svg class="icon"><use href="#i-zoom-in"/></svg> Click to enlarge</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card pin-card reveal">
+            <h3><svg class="icon"><use href="#i-cpu"/></svg> Arduino Uno pin map</h3>
+            <table class="table">
+              <thead><tr><th>Pin</th><th>Connected to</th><th>Note</th></tr></thead>
+              <tbody>
+                <tr><td><span class="pin pin-thumb">D9</span></td><td>MG995 thumb servo — signal</td><td>Servo pulses</td></tr>
+                <tr><td><span class="pin pin-fingers">D10</span></td><td>MG995 fingers servo — signal</td><td>Servo pulses</td></tr>
+                <tr><td><span class="pin pin-gnd">GND</span></td><td>Distribution block GND</td><td>Common ground with the 5 V adapter</td></tr>
+                <tr><td><span class="pin pin-usb">USB</span></td><td>Programming computer</td><td>Code upload (servo power is external)</td></tr>
+              </tbody>
+            </table>
+            <h4 class="mini-title">Wire colour guide</h4>
+            <ul class="wire-legend">
+              <li><i class="wire w-sig"></i> Yellow / orange — servo signal (D9 / D10)</li>
+              <li><i class="wire w-5v"></i> Red — +5 V from the adapter</li>
+              <li><i class="wire w-gnd"></i> Black — GND from the adapter</li>
+              <li><i class="wire w-brown"></i> Brown / black — servo GND</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card bom-card reveal">
+          <div class="card-title-row">
+            <h3><svg class="icon"><use href="#i-list-checks"/></svg> Bill of materials</h3>
+            <div class="bom-actions">
+              <label class="search">
+                <span class="sr-only">Filter components</span>
+                <input type="search" id="bom-filter" placeholder="Filter parts…" autocomplete="off">
+              </label>
+              <button class="btn btn-sm btn-soft" type="button" id="copy-bom"><svg class="icon"><use href="#i-copy"/></svg> Copy CSV</button>
+              <a class="btn btn-sm btn-ghost" href="hardware/bom.csv" download><svg class="icon"><use href="#i-download"/></svg> bom.csv</a>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="table bom-table" id="bom-table">
+              <thead><tr><th>#</th><th>Component</th><th>Qty</th><th>Role</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><strong>Arduino Uno R3</strong></td><td>1</td><td>Microcontroller — generates the servo pulses on D9 and D10</td></tr>
+                <tr><td>2</td><td><strong>MG995 servo motor</strong></td><td>2</td><td>Actuators — labelled “Thumb” (D9) and “Fingers” (D10)</td></tr>
+                <tr><td>3</td><td><strong>5 V DC regulated adapter</strong></td><td>1</td><td>External power for the servo motors (e.g. 5 V, 3 A or higher)</td></tr>
+                <tr><td>4</td><td><strong>DC barrel jack → 2-screw terminal adapter</strong></td><td>1</td><td>Turns the DC barrel plug into screw terminals (connector only)</td></tr>
+                <tr><td>5</td><td><strong>Distribution block</strong></td><td>1</td><td>Distributes +5 V and common GND to both servos and the Arduino</td></tr>
+                <tr><td>6</td><td><strong>USB cable (Type-A to Type-B)</strong></td><td>1</td><td>Programming connection between the Arduino and the PC</td></tr>
+              </tbody>
+            </table>
+            <p class="empty-state" id="bom-empty" hidden>No parts match that filter.</p>
+          </div>
+        </div>
+
+        <div class="card-grid two specs reveal">
+          <article class="card spec-card">
+            <h3><svg class="icon"><use href="#i-target"/></svg> MG995 servo — typical datasheet values</h3>
+            <dl class="spec-list">
+              <div><dt>Operating voltage</dt><dd>4.8 – 7.2 V</dd></div>
+              <div><dt>Stall torque</dt><dd>≈ 8.5 – 9.4 kg·cm at 4.8 V</dd></div>
+              <div><dt>Speed</dt><dd>≈ 0.20 s / 60° at 4.8 V</dd></div>
+              <div><dt>Stall current</dt><dd>up to ≈ 1.2 A</dd></div>
+              <div><dt>Size · weight</dt><dd>40.7 × 19.7 × 42.9 mm · 55 g</dd></div>
+            </dl>
+            <p class="muted small">Values vary slightly between manufacturer datasheets.</p>
+          </article>
+          <article class="card spec-card">
+            <h3><svg class="icon"><use href="#i-box"/></svg> SolidWorks assembly — parts</h3>
+            <ul class="part-chips">
+              <li>Palm_Left <b>×1</b></li>
+              <li>Proximal_Finger <b>×4</b></li>
+              <li>Distal_Long <b>×2</b></li>
+              <li>Distal_Short <b>×2</b></li>
+              <li>Proximal_Thumb <b>×1</b></li>
+              <li>Distal_Thumb <b>×1</b></li>
+              <li>Gauntlet_Formed <b>×1</b></li>
+              <li>Pin_A_Finger <b>×4</b></li>
+              <li>Pin_B_Short_Knuckle <b>×2</b></li>
+              <li>Pin_C_Long_Knuckle <b>×1</b></li>
+              <li>Pin_D_Thumb_Mid <b>×1</b></li>
+              <li>Pin_E_Thumb_Base <b>×1</b></li>
+              <li>Pin_F_Wrist <b>×2</b></li>
+              <li>Wrist_Pin_Cap <b>×2</b></li>
+            </ul>
+            <p class="muted small">As listed in the visible part of the assembly feature tree.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== BUILD GUIDE ============================== -->
+    <section class="section" id="build">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">05 · Build guide</p>
+          <h2>Wire it up, step by step</h2>
+          <p class="section-lead">Tick each step as you go — your progress is saved in this browser.</p>
+        </header>
+
+        <div class="build-grid">
+          <div class="card checklist-card reveal">
+            <div class="progress-head">
+              <div class="progress-ring" id="build-ring" style="--p:0">
+                <span id="build-percent">0%</span>
+              </div>
+              <div>
+                <h3 id="build-status">Let's get started</h3>
+                <p class="muted" id="build-count">0 of 7 steps done</p>
+              </div>
+              <button class="btn btn-sm btn-ghost" type="button" id="build-reset"><svg class="icon"><use href="#i-rotate"/></svg> Reset</button>
+            </div>
+
+            <ol class="checklist" id="build-checklist">
+              <li><label><input type="checkbox" data-build-step="1"><span class="check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="check-text"><strong>Connect the 5 V adapter</strong> to the DC barrel-jack → 2-screw-terminal adapter. Check the polarity!</span></label></li>
+              <li><label><input type="checkbox" data-build-step="2"><span class="check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="check-text"><strong>Wire the terminals to the distribution block</strong> — +5 V on red, GND on black.</span></label></li>
+              <li><label><input type="checkbox" data-build-step="3"><span class="check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="check-text"><strong>Power both servos</strong> — red to +5 V, brown/black to GND on the distribution block.</span></label></li>
+              <li><label><input type="checkbox" data-build-step="4"><span class="check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="check-text"><strong>Connect the servo signals</strong> — servo 1 (thumb) to D9, servo 2 (fingers) to D10.</span></label></li>
+              <li><label><input type="checkbox" data-build-step="5"><span class="check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="check-text"><strong>Share the ground</strong> — Arduino GND to the same distribution-block GND.</span></label></li>
+              <li><label><input type="checkbox" data-build-step="6"><span class="check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="check-text"><strong>Plug in USB and upload the code</strong> from the Arduino IDE.</span></label></li>
+              <li><label><input type="checkbox" data-build-step="7"><span class="check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="check-text"><strong>Test the servos</strong> with the hand mechanism disconnected at first, then attach the linkages.</span></label></li>
+            </ol>
+          </div>
+
+          <div class="build-side">
+            <div class="card callout callout-warn reveal">
+              <h3><svg class="icon"><use href="#i-alert"/></svg> Safety notes</h3>
+              <ul>
+                <li>Check that the adapter label says <strong>regulated 5 V DC</strong> (not AC).</li>
+                <li>Confirm + and − with a multimeter — terminal orientation varies between adapters.</li>
+                <li>The barrel-jack adapter is only a connector, <strong>not</strong> a voltage regulator.</li>
+                <li>Use one 5 V supply for the servos — don't connect it to the Arduino 5 V pin.</li>
+                <li>Always share a common ground between the adapter and the Arduino.</li>
+              </ul>
+            </div>
+
+            <div class="card wire-table-card reveal">
+              <details>
+                <summary>
+                  <span><svg class="icon"><use href="#i-plug"/></svg> Full connection table</span>
+                  <svg class="icon chevron"><use href="#i-chevron-down"/></svg>
+                </summary>
+                <div class="table-scroll">
+                  <table class="table compact">
+                    <thead><tr><th>From</th><th>To</th><th>Wire</th></tr></thead>
+                    <tbody>
+                      <tr><td>Adapter +5 V</td><td>Distribution block +5 V</td><td><i class="wire w-5v"></i> Red</td></tr>
+                      <tr><td>Adapter GND</td><td>Distribution block GND</td><td><i class="wire w-gnd"></i> Black</td></tr>
+                      <tr><td>Distribution +5 V</td><td>Servo 1 red</td><td><i class="wire w-5v"></i> Red</td></tr>
+                      <tr><td>Distribution +5 V</td><td>Servo 2 red</td><td><i class="wire w-5v"></i> Red</td></tr>
+                      <tr><td>Distribution GND</td><td>Servo 1 brown/black</td><td><i class="wire w-brown"></i> Brown/black</td></tr>
+                      <tr><td>Distribution GND</td><td>Servo 2 brown/black</td><td><i class="wire w-brown"></i> Brown/black</td></tr>
+                      <tr><td>Servo 1 signal</td><td>Arduino D9 (thumb)</td><td><i class="wire w-sig"></i> Yellow/orange</td></tr>
+                      <tr><td>Servo 2 signal</td><td>Arduino D10 (fingers)</td><td><i class="wire w-sig"></i> Yellow/orange</td></tr>
+                      <tr><td>Distribution GND</td><td>Arduino GND</td><td><i class="wire w-gnd"></i> Black</td></tr>
+                      <tr><td>USB cable</td><td>Arduino USB port</td><td>—</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            </div>
+
+            <div class="card celebrate" id="build-done" hidden>
+              <span aria-hidden="true">🎉</span>
+              <div><strong>You're ready to build your bionic hand!</strong><p class="muted">Head to the simulator to plan your first gesture sequence.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== RESULTS ============================== -->
+    <section class="section section-alt" id="results">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">06 · Objectives &amp; results</p>
+          <h2>What we set out to do — and what we saw</h2>
+          <p class="section-lead">Results are qualitative observations from testing the prototype; no quantitative measurements are claimed.</p>
+        </header>
+
+        <div class="results-grid">
+          <article class="card result-col reveal">
+            <h3><span class="feature-icon tone-teal small"><svg class="icon"><use href="#i-target"/></svg></span> Objectives</h3>
+            <ol class="numbered">
+              <li>Design and develop a bionic hand prototype using an Arduino Uno and two MG995 servo motors.</li>
+              <li>Control the thumb and the fingers independently with programmed servo signals.</li>
+              <li>Demonstrate basic hand movements: opening, closing and gripping objects.</li>
+            </ol>
+          </article>
+          <article class="card result-col reveal">
+            <h3><span class="feature-icon tone-amber small"><svg class="icon"><use href="#i-list-checks"/></svg></span> Success criteria</h3>
+            <ol class="numbered">
+              <li>Both servos respond correctly to the control signals from D9 and D10.</li>
+              <li>Thumb and fingers move to the programmed angles without interfering with each other.</li>
+              <li>The hand opens and closes and can grip and release a suitable lightweight object.</li>
+            </ol>
+          </article>
+          <article class="card result-col reveal">
+            <h3><span class="feature-icon tone-green small"><svg class="icon"><use href="#i-check"/></svg></span> Observations</h3>
+            <ol class="numbered checks">
+              <li>The Arduino Uno generated the control signals that operate both servos on D9 and D10.</li>
+              <li>Thumb and fingers responded to the servo movements, showing independent movement through the electronic control system.</li>
+              <li>The prototype was evaluated for opening, closing and gripping to observe its basic functionality and mechanical performance.</li>
+            </ol>
+          </article>
+        </div>
+
+        <div class="card-grid two">
+          <article class="card reveal">
+            <h3><svg class="icon"><use href="#i-sparkles"/></svg> Conclusion</h3>
+            <p>Two inexpensive MG995 servos and an Arduino Uno are enough to demonstrate independent thumb and finger movement and basic grip-and-release — a working foundation for an affordable assistive hand.</p>
+          </article>
+          <article class="card reveal">
+            <h3><svg class="icon"><use href="#i-arrow-right"/></svg> Future scope <small class="muted">(proposed)</small></h3>
+            <ul class="bullets">
+              <li>Muscle-signal (EMG) or sensor-based control instead of pre-programmed angles.</li>
+              <li>Individual actuation for each finger for more grip patterns.</li>
+              <li>Grip-force or touch feedback, and a lighter, more compact forearm.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== GALLERY ============================== -->
+    <section class="section" id="gallery">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">07 · Gallery</p>
+          <h2>Prototype, electronics &amp; CAD</h2>
+          <p class="section-lead">Filter by category and click any image to open it full screen. Use ← / → to browse.</p>
+        </header>
+
+        <div class="filter-bar reveal" role="group" aria-label="Filter gallery">
+          <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-filter="prototype" aria-pressed="false">Prototype</button>
+          <button class="chip" type="button" data-filter="electronics" aria-pressed="false">Electronics</button>
+          <button class="chip" type="button" data-filter="cad" aria-pressed="false">CAD</button>
+          <button class="chip" type="button" data-filter="poster" aria-pressed="false">Poster</button>
+        </div>
+
+        <div class="gallery-grid" id="gallery-grid">
+          <figure class="gallery-item tall" data-category="prototype">
+            <button type="button" data-lightbox="prototype-top">
+              <img src="assets/img/thumbs/prototype-top.jpg" width="341" height="720" loading="lazy" alt="Top view of the prototype: hand assembly with the red forearm servo bed">
+            </button>
+            <figcaption>Prototype — top view</figcaption>
+          </figure>
+          <figure class="gallery-item wide" data-category="prototype">
+            <button type="button" data-lightbox="prototype-side">
+              <img src="assets/img/thumbs/prototype-side.jpg" width="720" height="405" loading="lazy" alt="Side view of the prototype with both MG995 servos on the forearm">
+            </button>
+            <figcaption>Prototype — servos on the forearm</figcaption>
+          </figure>
+          <figure class="gallery-item wide" data-category="electronics">
+            <button type="button" data-lightbox="electronics">
+              <img src="assets/img/thumbs/electronics-real.jpg" width="720" height="405" loading="lazy" alt="Real wiring with the barrel-jack adapter, distribution block and Arduino Uno">
+            </button>
+            <figcaption>Electronics — real wiring</figcaption>
+          </figure>
+          <figure class="gallery-item wide" data-category="electronics">
+            <button type="button" data-lightbox="wiring">
+              <img src="assets/img/thumbs/wiring-diagram.jpg" width="720" height="480" loading="lazy" alt="Wiring diagram infographic">
+            </button>
+            <figcaption>Electronics — wiring diagram</figcaption>
+          </figure>
+          <figure class="gallery-item tall" data-category="cad">
+            <button type="button" data-lightbox="cad-closeup">
+              <img src="assets/img/thumbs/cad-closeup.jpg" width="480" height="640" loading="lazy" alt="Close-up of the SolidWorks hand model">
+            </button>
+            <figcaption>CAD — hand assembly close-up</figcaption>
+          </figure>
+          <figure class="gallery-item wide" data-category="cad">
+            <button type="button" data-lightbox="cad-assembly">
+              <img src="assets/img/thumbs/cad-assembly.jpg" width="720" height="373" loading="lazy" alt="SolidWorks assembly window with the feature tree">
+            </button>
+            <figcaption>CAD — SolidWorks assembly</figcaption>
+          </figure>
+          <figure class="gallery-item tall" data-category="poster">
+            <button type="button" data-lightbox="poster">
+              <img src="poster/bionic-hand-poster-thumb.jpg" width="509" height="720" loading="lazy" alt="Project poster preview">
+            </button>
+            <figcaption>Project poster (A1)</figcaption>
+          </figure>
+        </div>
+
+        <div class="video-card card reveal" id="demo-video">
+          <div class="video-wrap">
+            <video controls preload="none" playsinline poster="assets/img/prototype-side.jpg" width="1280" height="720">
+              <source src="assets/video/bionic-hand-demo.mp4" type="video/mp4">
+              Your browser can't play this video. <a href="assets/video/bionic-hand-demo.mp4">Download it instead</a>.
+            </video>
+          </div>
+          <div class="video-meta">
+            <h3><svg class="icon"><use href="#i-film"/></svg> Prototype demo</h3>
+            <p>13-second clip of the working prototype (1080p). Press play to watch the servos drive the hand.</p>
+            <a class="btn btn-sm btn-ghost" href="assets/video/bionic-hand-demo.mp4" download><svg class="icon"><use href="#i-download"/></svg> Download MP4 (30 MB)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== POSTER ============================== -->
+    <section class="section section-alt" id="poster">
+      <div class="container poster-grid">
+        <div class="poster-copy reveal">
+          <p class="eyebrow">08 · Poster</p>
+          <h2>The project on one page</h2>
+          <p class="section-lead">A print-ready A1 portrait poster (594 × 841 mm) — problem, design, wiring, working principle, results and team. The PDF is vector, so it also scales cleanly to A0, A2 or A3.</p>
+          <ul class="bullets">
+            <li>System diagram, pin map and bill of materials</li>
+            <li>CAD model, prototype and electronics photos</li>
+            <li>QR code that links straight to this website</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="poster/bionic-hand-poster.pdf" download><svg class="icon"><use href="#i-download"/></svg> Download PDF</a>
+            <a class="btn btn-ghost" href="poster/bionic-hand-poster.png" target="_blank" rel="noopener"><svg class="icon"><use href="#i-image"/></svg> Full-size PNG</a>
+            <a class="btn btn-ghost" href="poster/bionic-hand-poster.html" target="_blank" rel="noopener"><svg class="icon"><use href="#i-code"/></svg> HTML source</a>
+          </div>
+        </div>
+        <button class="poster-preview reveal" type="button" data-lightbox="poster" aria-label="Open the poster preview">
+          <img src="poster/bionic-hand-poster-thumb.jpg" width="509" height="720" loading="lazy" alt="Preview of the Bionic Hand A1 poster">
+          <span class="zoom-hint"><svg class="icon"><use href="#i-zoom-in"/></svg> Preview</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================== QUIZ ============================== -->
+    <section class="section" id="quiz">
+      <div class="container narrow">
+        <header class="section-head center reveal">
+          <p class="eyebrow">09 · Quick quiz</p>
+          <h2>Did it click?</h2>
+          <p class="section-lead">Five quick questions about how the hand works. Instant feedback, no sign-up.</p>
+        </header>
+        <div class="card quiz-card reveal" id="quiz-card">
+          <div class="quiz-progress"><span id="quiz-bar"></span></div>
+          <p class="eyebrow small" id="quiz-counter">Question 1 of 5</p>
+          <h3 id="quiz-question">Loading…</h3>
+          <div class="quiz-options" id="quiz-options" role="group" aria-label="Answer options"></div>
+          <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
+          <div class="quiz-actions">
+            <button class="btn btn-primary btn-sm" type="button" id="quiz-next" disabled>Next <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== TEAM ============================== -->
+    <section class="section section-alt" id="team">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">10 · Team</p>
+          <h2>The people behind the hand</h2>
+          <p class="section-lead">Group 1 · First Semester, Academic Year 2026–27 · B.Tech, Department of Mechanical Engineering, Sanjivani University.</p>
+        </header>
+
+        <div class="team-grid">
+          <article class="card member reveal"><span class="avatar" aria-hidden="true">OJ</span><h3>Jagdhane Om Valmik</h3><p class="muted">Team member</p></article>
+          <article class="card member reveal">
+            <span class="avatar" aria-hidden="true">GD</span><h3>Ganesh Shivnath Dange</h3><p class="muted">Team member</p>
+            <a class="member-link" href="https://github.com/ganeshdange657-web" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"/></svg> ganeshdange657-web</a>
+          </article>
+          <article class="card member reveal"><span class="avatar" aria-hidden="true">RK</span><h3>Rohit Vilas Kadam</h3><p class="muted">Team member</p></article>
+          <article class="card member reveal"><span class="avatar" aria-hidden="true">CM</span><h3>Chaitanya Nitin Matere</h3><p class="muted">Team member</p></article>
+        </div>
+
+        <div class="card-grid three team-info">
+          <article class="card info-tile reveal"><svg class="icon"><use href="#i-cap"/></svg><span>Project guide</span><strong>Dr. Kiran Wakchaure</strong></article>
+          <article class="card info-tile reveal"><svg class="icon"><use href="#i-building"/></svg><span>Institution</span><strong>Sanjivani University · Mechanical Engg.</strong></article>
+          <article class="card info-tile reveal"><svg class="icon"><use href="#i-calendar"/></svg><span>Presented</span><strong>17 November 2026</strong></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== FAQ ============================== -->
+    <section class="section" id="faq">
+      <div class="container narrow">
+        <header class="section-head center reveal">
+          <p class="eyebrow">11 · FAQ</p>
+          <h2>Common questions</h2>
+        </header>
+        <div class="faq reveal">
+          <details class="card">
+            <summary>Is this a medical device?<svg class="icon chevron"><use href="#i-chevron-down"/></svg></summary>
+            <p>No. It is an educational demonstration model built for a B.Tech project. It has not been clinically tested and is not a functional medical prosthesis.</p>
+          </details>
+          <details class="card">
+            <summary>Can each finger move on its own?<svg class="icon chevron"><use href="#i-chevron-down"/></svg></summary>
+            <p>Not in this prototype. One servo (D10) moves all four fingers together and a second servo (D9) moves the thumb, giving two independent motions. Individual finger actuation is listed as future scope.</p>
+          </details>
+          <details class="card">
+            <summary>Can I power the servos from the Arduino's 5 V pin?<svg class="icon chevron"><use href="#i-chevron-down"/></svg></summary>
+            <p>Please don't. Two MG995 servos can draw more current than the Arduino board can supply, which can reset the board. Use the external regulated 5 V adapter through the distribution block and share the ground.</p>
+          </details>
+          <details class="card">
+            <summary>Is the 3D model in the simulator the real CAD?<svg class="icon chevron"><use href="#i-chevron-down"/></svg></summary>
+            <p>No — it is a lightweight illustrative model that mirrors the real control scheme (thumb on D9, fingers on D10). The actual SolidWorks assembly is shown in the Hardware and Gallery sections.</p>
+          </details>
+          <details class="card">
+            <summary>Which software was used?<svg class="icon chevron"><use href="#i-chevron-down"/></svg></summary>
+            <p>SolidWorks for the 3D CAD assembly and the Arduino IDE for programming the Arduino Uno with the standard <em>Servo</em> library.</p>
+          </details>
+          <details class="card">
+            <summary>How do I run this website locally?<svg class="icon chevron"><use href="#i-chevron-down"/></svg></summary>
+            <p>Clone the repository and start a static server in its folder, e.g. <code>python -m http.server 8000</code>, then open <code>http://localhost:8000</code>. A server is needed because the 3D simulator loads JavaScript modules.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== FOOTER ============================== -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand" href="#top">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-hand"/></svg></span>
+          <span class="brand-text">Bionic<strong>Hand</strong></span>
+        </a>
+        <p class="muted">A servo-actuated prosthetic hand prototype — Arduino Uno + 2 × MG995. B.Tech Mechanical Engineering project, Sanjivani University.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#simulator">3D simulator</a></li>
+          <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#build">Build guide</a></li>
+          <li><a href="#gallery">Gallery &amp; video</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="poster/bionic-hand-poster.pdf" download>Poster (PDF)</a></li>
+          <li><a href="docs/project-report.md">Project report</a></li>
+          <li><a href="docs/wiring-guide.md">Wiring guide</a></li>
+          <li><a href="firmware/bionic_hand/bionic_hand.ino">Arduino sketch</a></li>
+          <li><a href="hardware/bom.csv" download>Bill of materials (CSV)</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Source</h4>
+        <ul>
+          <li><a href="https://github.com/ganeshdange657-web/bionic-hand" target="_blank" rel="noopener">GitHub repository</a></li>
+          <li><a href="https://mj-9191.github.io/bionic-hand/" target="_blank" rel="noopener">Original documentation site</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span id="year">2026</span> Bionic Hand Project Team · Sanjivani University</p>
+      <p class="muted">The 3D simulator is an illustrative model. Datasheet values are typical figures.</p>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
+    <button class="lb-close icon-btn" type="button" aria-label="Close viewer"><svg class="icon"><use href="#i-x"/></svg></button>
+    <button class="lb-nav lb-prev icon-btn" type="button" aria-label="Previous image"><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+    <figure>
+      <img id="lb-image" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">
+      <figcaption id="lb-caption"></figcaption>
+    </figure>
+    <button class="lb-nav lb-next icon-btn" type="button" aria-label="Next image"><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <button class="back-to-top icon-btn" id="back-to-top" type="button" aria-label="Back to top"><svg class="icon"><use href="#i-arrow-up"/></svg></button>
+</body>
+</html>
